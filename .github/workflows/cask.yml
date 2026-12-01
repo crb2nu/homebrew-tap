@@ -17,9 +17,19 @@ jobs:
       matrix:
         os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      # A hosted runner image can carry a Homebrew that is months old, while
+      # `brew install` on a user's machine updates Homebrew first. Update once
+      # here so both jobs check the cask against the Homebrew users run. The
+      # next step keeps auto-update off, so the version printed here is the
+      # one every later command uses.
+      - name: update Homebrew
+        run: |
+          brew --version
+          brew update
+          brew --version
       - name: install checkout as a tap
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
